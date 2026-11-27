@@ -45,6 +45,7 @@ function toolbar() {
   return `<section class="toolbar" aria-label="Search and filters">
     <label class="search">Search deals
       <input id="q" type="search" placeholder="Try “airpods”, “lego”, “vacuum”… " value="${escape(state.q)}">
+      <span class="hint">Tip: press / to jump here, Esc to clear the search</span>
     </label>
     <label>Category
       <select id="f-cat">${option("All", "All categories", state.category)}${CATEGORIES.map((c) => option(c, c, state.category)).join("")}</select>
@@ -164,6 +165,13 @@ function missing() {
 function bindToolbar() {
   const q = app.querySelector("#q");
   if (q) q.addEventListener("input", () => { state.q = q.value; rerenderList(); });
+  // Keyboard: / jumps to search, Esc clears it.
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "/" && document.activeElement !== q) { e.preventDefault(); q.focus(); }
+    if (e.key === "Escape" && document.activeElement === q) {
+      q.value = ""; state.q = ""; rerenderList(); q.blur();
+    }
+  });
   const bind = (id, key, parse) => {
     const el = app.querySelector(id);
     if (el) el.addEventListener("change", () => { state[key] = parse ? parse(el) : el.value; rerenderList(); });
